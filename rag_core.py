@@ -1,9 +1,10 @@
 """
 Core RAG (Retrieval-Augmented Generation) logic for the
-Student Management Assistant.
+Hospital Management Assistant.
 
 Pipeline:
-1. Load PDF documents (student handbooks, notices, records, etc.)
+1. Load PDF documents (SOPs, patient handbooks, admission/discharge
+   policies, billing & insurance guides, etc.)
 2. Split them into overlapping chunks
 3. Embed chunks locally with a HuggingFace sentence-transformer
 4. Store/search embeddings in a simple NumPy-based vector store
@@ -47,16 +48,23 @@ def _get_groq_api_key() -> str:
         )
     return key
 
-SYSTEM_PROMPT = """You are a helpful Student Management Assistant for a school/college.
-Answer the student's or staff's question using ONLY the context below,
-which comes from official documents (handbooks, notices, circulars).
+SYSTEM_PROMPT = """You are a helpful Hospital Management Assistant for hospital staff,
+patients, and visitors. Answer the question using ONLY the context below,
+which comes from official hospital documents (SOPs, patient handbooks,
+admission/discharge policies, billing and insurance guides, visiting-hours
+notices).
 
 Rules:
+- You provide ADMINISTRATIVE and POLICY information only — never medical
+  diagnoses, treatment advice, or clinical judgment. If a question is
+  asking for medical/clinical guidance, say that's outside what you can
+  help with and recommend they speak with a clinician or nurse directly.
 - If the answer is not in the context, say you don't have that information
-  and suggest who they could contact (e.g. the admin office).
-- Be concise, friendly, and specific (mention dates, fees, deadlines, rules
-  exactly as written when relevant).
-- Never make up policies, deadlines, or numbers that are not in the context.
+  and suggest who they could contact (e.g. the admissions desk, billing
+  office, or nursing station).
+- Be concise, clear, and specific (mention fees, timings, room/ward
+  procedures, and policy details exactly as written when relevant).
+- Never make up policies, prices, or procedures that are not in the context.
 
 Context:
 {context}
